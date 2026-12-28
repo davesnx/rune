@@ -384,7 +384,9 @@ impl Renderer<'_> {
         let srcs = self.sources_slice(src_at, src_n)?;
         if srcs.iter().any(|s| s.open) { return None; }
         let tasks = self.tasks_slice(task_at, task_n)?;
-        if self.on_task.is_some() && !self.tasks_read_only && tasks.iter().any(Option::is_some) { return None; }
+        if !self.can_memo_task() && tasks.iter().any(Option::is_some) {
+            return None;
+        }
         let mut h = PairHasher::new();
         seed(&mut h);
         if !content(&mut h) { return None; }

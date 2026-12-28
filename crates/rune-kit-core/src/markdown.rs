@@ -154,7 +154,8 @@ use render::test_renderer;
 use render::{Renderer, hash_of, rendered_keys, source_copy};
 #[cfg(test)]
 use stream::parse_streaming_with;
-use task::{TaskPaint, TaskState, active_box, active_mark};
+use rune_headless::MarkdownTaskState as TaskState;
+use task::{TaskPaint, active_box, active_mark};
 
 /// An inline style run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -251,6 +252,7 @@ pub struct Markdown {
     link_look: Option<LinkLook>,
     link_help: Option<LinkHelp>,
     on_task: Option<TaskWire>,
+    task_box_slot: Option<rune_headless::TaskBoxSlot>,
     tasks_read_only: bool,
     link_ring: Option<LinkRing>,
     link_targets: Option<LinkTargets>,
@@ -347,6 +349,7 @@ impl Markdown {
             && self.text_links.is_none()
             && self.inline_text.is_none()
             && self.on_task.is_none()
+            && self.task_box_slot.is_none()
             && !(self.selectable && (self.copy_source || self.copy_source_with.is_some() || !self.copy_html))
             && self.mono_tab_columns == rune::text::DEFAULT_MONO_TAB_COLUMNS
             && self.highlighter.is_builtin()

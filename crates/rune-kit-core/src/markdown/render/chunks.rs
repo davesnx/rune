@@ -386,7 +386,7 @@ impl Renderer<'_> {
         if summary.meta_flags & (CHUNK_OPEN_SOURCE | CHUNK_MATH_FENCE | CHUNK_DEEP_TAIL) != 0 {
             return None;
         }
-        if self.on_task.is_some() && !self.tasks_read_only && summary.meta_flags & CHUNK_TASK != 0 {
+        if !self.can_memo_task() && summary.meta_flags & CHUNK_TASK != 0 {
             return None;
         }
         if self.code_link.is_some() && summary.flags & memo::HAS_INLINE_CODE != 0 {

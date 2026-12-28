@@ -636,7 +636,7 @@ impl Renderer<'_> {
                             *pending_item = Some((k, gap_mt, None, true, None));
                             stack.push(RenderFrame::blocks(item, ipre.map(|p| &*p.inner), imap, false, true, item_open_tail, false, col().w_full()));
                         } else {
-                            let task_memo_ok = task.is_none() || self.on_task.is_none() || self.tasks_read_only;
+                            let task_memo_ok = task.is_none() || self.can_memo_task();
                             if task_memo_ok && am && !item_open_tail {
                                 let (src_n, diff_n, task_n) = item_counts(item, ipre);
                                 let (src_at, diff_at, task_at) =

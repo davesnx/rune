@@ -106,10 +106,11 @@ impl Renderer<'_> {
         done.child(cap_prose_width(row().w_full().justify_end().child(trailing_child), self.s, cap, done_blocks.last().is_some_and(is_prose_block)).mt(mt))
     }
 
-    #[allow(clippy::too_many_arguments)]
-    fn task_item_body(&self, (k, set_size): (usize, Option<usize>), indent: f32, item: &[Block], item_body: El, item_idx: usize, state: TaskState) -> El {
+    fn task_box(&self, control: El, state: TaskState, interactive: bool) -> El {
+        if let Some(slot) = &self.task_box_slot {
+            return control.child(slot(state, interactive).a11y_hidden());
+        }
         let t = &self.s.task;
-        let interactive = self.on_task.is_some() && !self.tasks_read_only;
         let checked = state == TaskState::Done;
         let active = (state == TaskState::Active).then(|| self.s.task_active_look());
         let (fill, border) = match (state, active) {
@@ -121,6 +122,22 @@ impl Renderer<'_> {
             Some(a) => active_mark(a, t.size).key("active"),
             None => icon(t.check, t.size * 0.625).key("mark").color(t.mark).opacity(if checked { 1.0 } else { 0.0 }),
         };
+        let mut control =
+            control.radius(t.radius).fill(fill).border(1.0, border).token_motion(t.motion).child(mark.a11y_hidden());
+        if interactive {
+            control = control.hover(t.hover);
+            if let Some((enter, exit)) = t.hover_motion {
+                control = control.token_hover_motion(enter, exit);
+            }
+        }
+        control
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn task_item_body(&self, (k, set_size): (usize, Option<usize>), indent: f32, item: &[Block], item_body: El, item_idx: usize, state: TaskState) -> El {
+        let t = &self.s.task;
+        let interactive = self.on_task.is_some() && !self.tasks_read_only;
+        let checked = state.is_done();
         let (ml, mr) = self.s.task_margins(indent);
         let control = el()
             .key("control")
@@ -131,13 +148,9 @@ impl Renderer<'_> {
             .mr(mr)
             .mt(t.top.unwrap_or(((self.s.list_body().line_height - t.size) * 0.5).max(0.0)))
             .center()
-            .radius(t.radius)
-            .fill(fill)
-            .border(1.0, border)
-            .token_motion(t.motion)
-            .focus_ring(1.0, 0.0, t.focus_ring)
-            .child(mark.a11y_hidden());
-        let mut control = if active.is_some() {
+            .focus_ring(1.0, 0.0, t.focus_ring);
+        let control = self.task_box(control, state, interactive);
+        let mut control = if state == TaskState::Active {
             control.checked_mixed().description_static("In progress")
         } else {
             control.checked(checked)
@@ -145,12 +158,6 @@ impl Renderer<'_> {
         .read_only(!interactive)
         .focus_selected(checked)
         .focusable(interactive);
-        if interactive {
-            control = control.hover(t.hover);
-            if let Some((enter, exit)) = t.hover_motion {
-                control = control.token_hover_motion(enter, exit);
-            }
-        }
         let task_handler = self
             .on_task
             .as_ref()

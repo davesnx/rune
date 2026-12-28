@@ -5,26 +5,17 @@ use rune::{Anim, Icon, Spring};
 
 use super::*;
 
-/// A task item's box: `[ ]`, `[~]` or `[x]`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub(super) enum TaskState {
-    Open,
-    Active,
-    Done,
-}
-
-impl TaskState {
-    pub(super) fn from_checked(checked: bool) -> Self {
-        if checked { TaskState::Done } else { TaskState::Open }
+impl Markdown {
+    /// Supplies the checkbox visual for each task, given its state and whether it is interactive.
+    /// Return a presentation-only element. Markdown owns the box size, label, focus and
+    /// [`Self::on_task`] handling. The slot follows [`rune_headless::MarkdownSlots::task_box_slot`].
+    pub fn task_box_slot(mut self, slot: impl Fn(rune_headless::MarkdownTaskState, bool) -> El + 'static) -> Self {
+        self.task_box_slot = Some(Rc::new(slot));
+        self
     }
 
-    /// The box as Markdown writes it.
-    pub(super) fn marker(self) -> &'static str {
-        match self {
-            TaskState::Open => "[ ]",
-            TaskState::Active => "[~]",
-            TaskState::Done => "[x]",
-        }
+    pub(super) fn can_memo_task(&self) -> bool {
+        self.task_box_slot.is_none() && (self.on_task.is_none() || self.tasks_read_only)
     }
 }
 

@@ -7269,6 +7269,7 @@ edits and unrelated parallel PRs stay churn- and conflict-free.
 - `pub fn Markdown::stream_key(self, key: StreamSourceKey) -> Self` `[cfg(feature = "markdown")]` [crates/rune-kit-core/src/markdown/cache/source.rs]
 - `pub fn Markdown::streaming_motion(self, on: bool) -> Self` `[cfg(feature = "markdown")]` [crates/rune-kit-core/src/markdown/stream.rs]
 - `pub fn Markdown::table_plan(self, block_index: usize, style: &MarkdownStyle) -> Option<TablePlan>` `[cfg(feature = "markdown")]` [crates/rune-kit-core/src/markdown/table/plan.rs]
+- `pub fn Markdown::task_box_slot(self, slot: impl Fn(rune_headless::MarkdownTaskState, bool) -> El + 'static) -> Self` `[cfg(feature = "markdown")]` [crates/rune-kit-core/src/markdown/task.rs]
 - `pub fn Markdown::text_links<F>(self, key: impl Hash, f: F) -> Self where F: Fn(&str) -> Vec<TextLink> + 'static` `[cfg(feature = "markdown")]` [crates/rune-kit-core/src/markdown/text_links.rs]
 - `pub fn Markdown::trailing_on_last_line(self, gap: f32, child: El) -> Self` `[cfg(feature = "markdown")]` [crates/rune-kit-core/src/markdown/builder.rs]
 - `pub fn Markdown::word_at<F>(self, f: F) -> Self where F: Fn(&str, usize) -> Option<Range<usize>> + 'static` `[cfg(feature = "markdown")]` [crates/rune-kit-core/src/markdown/builder.rs]
