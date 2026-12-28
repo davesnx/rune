@@ -111,7 +111,7 @@ impl Renderer<'_> {
             let item_task_idx = task_cur;
             let inner_task_at = item_task_idx + 1;
             let task = self.task_at(item_task_idx).flatten();
-            if task.is_some() && self.on_task.is_some() && !self.tasks_read_only {
+            if task.is_some() && !self.can_memo_task() {
                 return None;
             }
             let (src_n, diff_n, inner_task_n) = item_counts(item, ipre);
@@ -212,7 +212,7 @@ impl Renderer<'_> {
             let flow = self.list_item_flow(ctx.saved_flow, ctx.indent, item_num, k, task, is_deep_tail);
             self.flow.set(flow);
             let item_dir = ipre.map_or_else(|| dirs.of_slice(item), memo::PreItem::dir);
-            let task_memo_ok = task.is_none() || self.on_task.is_none() || self.tasks_read_only;
+            let task_memo_ok = task.is_none() || self.can_memo_task();
             if !is_deep_tail && task_memo_ok && allow_memo && !item_open_tail {
                 let (src_n, diff_n, task_n) = item_counts(item, ipre);
                 let (src_at, diff_at, task_at) =

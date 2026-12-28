@@ -94,7 +94,8 @@ See rustdoc on each builder and `examples/kit-gallery` for every option and scen
   fallback modes, `diff` fences, optional 80-language build-time syntax highlighting via
   `rune_kit::syntax` (default feature `syntax`, `rune-highlights`), and 17 native diagram types via
   `mermaid` fences (feature `mermaid`,
-  `rune-mermaid`).
+  `rune-mermaid`). Use `Markdown::task_box_slot(|state, interactive| ...)` to supply a
+  checkbox visual. Markdown still handles focus, accessibility and `on_task` presses.
 - **Diff (`rune_kit::diff`):** `diff::parse` and `FileDiff::from_texts` feed a virtualized
   `DiffView` supporting unified and split modes (wrapped via `set_wrap(true)` or unwrapped with
   horizontal `scroll_bar(true)`), word-level highlights, syntax colouring, expandable context

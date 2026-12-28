@@ -222,6 +222,41 @@ fn pressing_an_in_progress_box_checks_it() {
     let at = DOC.find("[~]").unwrap();
     assert_eq!(rt.state.toggled, [(at, true)]);
 }
+
+#[test]
+fn custom_task_boxes_follow_state_and_keep_native_press_handling() {
+    fn custom(d: &Doc, _: &mut Cx<Doc>) -> El {
+        let read_only = !d.toggled.is_empty();
+        let md = Markdown::new(DOC).on_task(|s: &mut Doc, _, at, checked| s.toggled.push((at, checked)));
+        let md = md.task_box_slot(|state, interactive| {
+            let mode = if interactive { "live" } else { "locked" };
+            el().key(format!("{mode}{}", state.marker()))
+        });
+        let md = if read_only { md.tasks_read_only() } else { md };
+        md.render(&d.style)
+    }
+    let mut rt = Runtime::new(
+        Doc { style: MarkdownStyle::neutral(true), toggled: Vec::new() },
+        custom,
+        (640.0, 400.0),
+        Env::new(true, 1.0),
+    );
+    rt.frame(0.0);
+    let els = rt.elements();
+    assert_eq!(els.iter().filter(|e| e.path.contains("/control/live")).count(), 7);
+    let ctrl = els.iter().find(|e| e.path.ends_with("b0/i1/control")).unwrap().rect;
+    let (x, y) = (ctrl[0] + ctrl[2] * 0.5, ctrl[1] + ctrl[3] * 0.5);
+    rt.pointer_move(x, y);
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+    rt.frame(1.0 / 60.0);
+    assert_eq!(rt.state.toggled, [(DOC.find("[~]").unwrap(), true)]);
+    let els = rt.elements();
+    for marker in ["[ ]", "[~]", "[x]"] {
+        assert!(els.iter().any(|e| e.path.ends_with(&format!("/control/locked{marker}"))));
+    }
+}
+
 /// Read-only GFM task items (`on_task.is_none()` or `tasks_read_only(true)`) memoise across
 /// streaming token updates without rebuilding settled prefix task rows.
 #[test]

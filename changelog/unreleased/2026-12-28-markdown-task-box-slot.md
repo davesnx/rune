@@ -1,0 +1,1 @@
+- `Markdown::task_box_slot` lets apps supply the checkbox visual for open, in-progress and completed tasks while keeping Markdown’s layout, accessibility and toggle handling.
